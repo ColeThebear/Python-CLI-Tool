@@ -1,0 +1,6 @@
+django
+crispy-forms
+pyinstaller
+typer[all]
+rich
+flask

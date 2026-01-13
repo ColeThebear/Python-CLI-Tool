@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    <h2>Login</h2>
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <label>Username</label>
+        
+
+        <label>Password</label>
+        
+
+        
+        <p>Don't have an account? <a href="{% url 'login' %}">Register</a></p>
+    </form>
+</div>
+
+{% endblock %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+
+<div class="container">
+    <h2>Login</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Login</button>
+
+        <p>Don't have an account?
+            <a href="{% url 'register' %}">Register</a>
+        </p>
+    </form>
+</div>

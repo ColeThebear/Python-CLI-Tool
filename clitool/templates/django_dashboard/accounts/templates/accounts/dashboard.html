@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="navbar">
+    <div>Dashboard</div>
+    <div>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+</div>
+
+<div class="dashboard">
+    <h2>Welcome, {{ user }}</h2>
+    <p>This is your dashboard. Add widgets, charts, tables, or API integrations here.</p>
+</div>
+
+{% endblock %}
