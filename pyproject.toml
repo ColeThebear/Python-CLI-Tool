@@ -1,9 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "clitool"
 version = "0.1.0"
 description = "A CLI tool for packaging Python applications"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = ["typer"]
+dependencies = ["typer", "rich", "pandas", "pyinstaller"]
+
+[project.optional-dependencies]
+dev = ["pytest", "flask", "flask-wtf", "dash"]
 
 [project.scripts]
-cli = "Python CLI Packager.cli:main"
+cli = "clitool.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["clitool*"]
+exclude = ["clitool.templates*"]
+
+[tool.setuptools.package-data]
+clitool = ["templates/**/*", "templates/**/.gitignore"]
+
+[tool.setuptools.exclude-package-data]
+clitool = ["templates/**/users.db"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,7 +1,16 @@
-# Authenticaton routes for the Flask Dashboard application
+# Authentication routes for the Flask Dashboard application
 
-from flask import Blueprint, render_template, redirect, url_for, flash
-from flask import request, session
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    session,
+    url_for,
+)
+
+from . import db
 from .forms import LoginForm, RegisterForm
 
 auth_bp = Blueprint("auth", __name__)
@@ -10,16 +19,23 @@ auth_bp = Blueprint("auth", __name__)
 def login():
     form = LoginForm()
     if form.validate_on_submit():
-        session["user"] = form.username.data
-        return redirect(url_for("auth.dashboard"))
+        path = current_app.config["DATABASE_PATH"]
+        if db.verify_user(path, form.username.data, form.password.data):
+            session.clear()
+            session["user"] = form.username.data
+            return redirect(url_for("auth.dashboard"))
+        flash("Incorrect username or password.", "error")
     return render_template("login.html", form=form)
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     form = RegisterForm()
     if form.validate_on_submit():
-        flash("Account created!", "success")
-        return redirect(url_for("auth.login"))
+        path = current_app.config["DATABASE_PATH"]
+        if db.create_user(path, form.username.data, form.password.data):
+            flash("Account created!", "success")
+            return redirect(url_for("auth.login"))
+        flash("That username is already taken.", "error")
     return render_template("register.html", form=form)
 
 @auth_bp.route("/dashboard")

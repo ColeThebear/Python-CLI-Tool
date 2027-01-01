@@ -1,11 +1,13 @@
 # Defines the main application for a Dash dashboard
 
+import os
+
 import dash
-from dash import html
 from components.layout import layout
 
 app = dash.Dash(__name__)
 app.layout = layout
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Debug mode exposes an interactive console, so it must be switched on explicitly
+    app.run(debug=os.environ.get("DASH_DEBUG") == "1")
