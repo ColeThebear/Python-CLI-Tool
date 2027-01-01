@@ -1,8 +1,10 @@
 # This module provides functionality to analyze CSV files using pandas
 
+from pathlib import Path
+
 import pandas as pd
 import typer
-from pathlib import Path
+
 
 def analyze_csv(csv_path: Path):
 
@@ -17,7 +19,7 @@ def analyze_csv(csv_path: Path):
     df = pd.read_csv(csv_path)
 
     typer.echo("\n DataFrame Info:")
-    typer.echo(df.info())
+    df.info()  # prints directly and returns None
 
     typer.echo("\n Summary Statistics:")
     typer.echo(df.describe(include='all'))

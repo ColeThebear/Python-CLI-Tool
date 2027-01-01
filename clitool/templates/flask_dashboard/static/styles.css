@@ -95,3 +95,13 @@ a:hover {
     margin-left: 20px;
     font-weight: 500;
 }
+
+/* ===== Flash Messages ===== */
+.flash {
+    max-width: 420px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.flash.success { color: #1a7f37; }
+.flash.error { color: #c62828; }

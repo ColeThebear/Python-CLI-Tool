@@ -1,116 +1,91 @@
 # Python Packaging CLI Tool
 
-A command-line tool for packaging Python applications into standalone executables using PyInstaller. This tool simplifies the process of creating distributable .exe files for Flask, Django, and general Python scripts, with automatic dependency installation.
+[![Tests](https://github.com/ColeThebear/Python-CLI-Tool/actions/workflows/tests.yml/badge.svg)](https://github.com/ColeThebear/Python-CLI-Tool/actions/workflows/tests.yml)
 
-## Features
+A command-line tool that packages Python, Flask and Django apps into standalone executables with PyInstaller. It can also create starter Flask and Dash dashboards, and summarize CSV files.
 
-- **Flask App Packaging**: Package Flask applications into standalone executables.
-- **Django App Packaging**: Package Django applications into standalone executables.
-- **General PyInstaller Packaging**: Package any Python script with custom options.
-- **Automatic Dependency Installation**: Automatically installs packages from `requirements.txt` if present.
-- **Scaffold Templates**: Generate starter templates for Flask and Django dashboards.
-- **CSV Analysis**: Analyze CSV files and print basic statistics.
+![Demo: showing the help, scaffolding a Flask app and analyzing a CSV file](docs/demo.gif)
 
 ## Installation
 
-### Prerequisites
-- Python 3.8 or higher
-- pip (Python package installer)
-
-### Install Dependencies
-Clone the repository and install the required packages:
+Requires Python 3.10 or higher.
 
 ```bash
-git clone https://github.com/your-username/python-packaging-cli-tool.git
-cd python-packaging-cli-tool
+git clone https://github.com/ColeThebear/Python-CLI-Tool.git
+cd Python-CLI-Tool
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install .
+```
+
+This installs the `cli` command. Run `cli --help` to list the commands, or `cli COMMAND --help` for one command's options.
+
+## Packaging an app
+
+```bash
+cli pyinstaller path/to/script.py --icon path/to/icon.ico --console
+cli flask path/to/app.py
+cli django-package path/to/manage.py
+```
+
+The executable is written to a `dist/` folder next to your script. PyInstaller builds for the system it runs on, so build on Windows to get an `.exe`.
+
+If there is a `requirements.txt` next to the script, the tool asks before installing it into the current Python environment. Use `--install-deps` or `--no-install-deps` to skip the question, for example in CI.
+
+If installing or building fails, the command exits with a non-zero code.
+
+On Linux, PyInstaller needs a Python built with a shared library. If you see "Python was built without a shared library" (GitHub Codespaces' default Python has this problem), use another Python, such as the system one.
+
+Options for `cli pyinstaller`:
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--icon PATH` | none | Use an `.ico` file as the icon |
+| `--onefile` / `--no-onefile` | `--onefile` | Build one file, or a folder |
+| `--console` / `--no-console` | `--no-console` | Show a console window |
+
+`cli flask` also bundles the `templates/` and `static/` folders. `cli django-package` runs PyInstaller without any Django-specific setup, so larger projects may need their own PyInstaller configuration.
+
+## Creating a dashboard
+
+```bash
+cli scaffold-flask my-flask-dashboard
+cli scaffold-dash my-dash-dashboard
+```
+
+Then run it:
+
+```bash
+cd my-flask-dashboard
 pip install -r requirements.txt
+python app.py
 ```
 
-## Usage
+The Flask dashboard includes registration and login, with hashed passwords stored in SQLite. Login attempts are rate limited, and logging out cancels the session on the server. It is a starting point: before putting it online, use HTTPS and a production server, set `SECRET_KEY` and `SESSION_COOKIE_SECURE=1`, and give the rate limiter shared storage if you run several workers.
 
-### Building the Executable
-To create a standalone .exe file of the CLI tool itself:
+| Variable | Used by | Effect |
+| --- | --- | --- |
+| `SECRET_KEY` | Flask | Signs login sessions. If unset, a temporary key is used and logins are lost on restart |
+| `DATABASE_PATH` | Flask | User database file. Defaults to `users.db` in the current directory |
+| `SESSION_COOKIE_SECURE=1` | Flask | Sends the login cookie over HTTPS only. Set it in production |
+| `FLASK_DEBUG=1` | Flask | Turns on debug mode. Never use it on a public server |
+| `DASH_DEBUG=1` | Dash | Same, for the Dash dashboard |
+
+## Analyzing a CSV file
 
 ```bash
-pyinstaller cli.spec
+cli pandas path/to/data.csv
 ```
 
-The executable will be located in the `dist/` directory as `cli.exe`.
+Prints the column types, missing values and summary statistics.
 
-### Using the CLI Tool
+## Development
 
-#### Package a Flask App
 ```bash
-cli.exe flask "path/to/your/flask_app.py"
+pip install -e ".[dev]"
+pytest
 ```
-
-#### Package a Django App
-```bash
-cli.exe django-package "path/to/your/django_app.py"
-```
-
-#### Package a General Python Script
-```bash
-cli.exe pyinstaller "path/to/script.py" --icon "path/to/icon.ico" --onefile --console
-```
-
-#### Scaffold a Flask Dashboard
-```bash
-cli.exe scaffold-flask my-flask-dashboard
-```
-
-#### Scaffold a Django Dashboard
-```bash
-cli.exe scaffold-django my-django-dashboard
-```
-
-#### Analyze a CSV File
-```bash
-cli.exe pandas "path/to/data.csv"
-```
-
-### Options
-- `--help`: Show help for any command.
-- For `pyinstaller` command:
-  - `--icon`: Path to icon file.
-  - `--onefile`: Create a single executable file.
-  - `--console`: Include console window.
-
-## Deployment to GitHub
-
-1. **Initialize Git Repository** (if not already done):
-   ```bash
-   git init
-   ```
-
-2. **Add Files**:
-   ```bash
-   git add .
-   ```
-
-3. **Commit Changes**:
-   ```bash
-   git commit -m "Initial commit: Python Packaging CLI Tool"
-   ```
-
-4. **Create Repository on GitHub**:
-   - Go to GitHub and create a new repository.
-   - Copy the repository URL.
-
-5. **Add Remote Origin**:
-   ```bash
-   git remote add origin https://github.com/your-username/python-packaging-cli-tool.git
-   ```
-
-6. **Push to GitHub**:
-   ```bash
-   git push -u origin main
-   ```
-
-## Contributing
-
-Contributions are welcome! Please fork the repository and submit a pull request.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
