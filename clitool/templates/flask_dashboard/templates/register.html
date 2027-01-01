@@ -13,6 +13,10 @@
         <label>Password</label>
         {{ form.password }}
 
+        {% for error in form.username.errors + form.password.errors %}
+        <p class="flash error">{{ error }}</p>
+        {% endfor %}
+
         {{ form.submit }}
 
         <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>

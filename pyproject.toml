@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 dependencies = ["typer", "rich", "pandas", "pyinstaller"]
 
 [project.optional-dependencies]
-dev = ["pytest", "flask", "flask-wtf", "dash"]
+dev = ["pytest", "flask", "flask-wtf", "flask-limiter", "dash"]
 
 [project.scripts]
 cli = "clitool.cli:main"
@@ -30,3 +30,7 @@ clitool = ["templates/**/users.db"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.isort]
+# Local packages inside the Flask and Dash templates
+known-first-party = ["auth", "components"]

@@ -25,7 +25,7 @@ def commands(monkeypatch):
 
     def fake_run(cmd, cwd, check):
         calls.append(cmd)
-        return subprocess.CompletedProcess(cmd, 3 if calls.failing in cmd else 0)
+        return subprocess.CompletedProcess(cmd, 3 if calls.failing and calls.failing in " ".join(cmd) else 0)
 
     monkeypatch.setattr("clitool.packagers._build.subprocess.run", fake_run)
     return calls
@@ -80,8 +80,8 @@ class TestPackaging:
         result = runner.invoke(app, [command, str(script), "--install-deps"])
         assert result.exit_code == 0
         assert [cmd[0] for cmd in commands] == [sys.executable] * 2
-        assert "pip" in commands[0]
-        assert "PyInstaller" in commands[1]
+        assert "pip" in " ".join(commands[0])
+        assert "PyInstaller" in " ".join(commands[1])
 
     def test_build_failure_is_reported(self, commands, script, command):
         commands.failing = "PyInstaller"
@@ -99,14 +99,13 @@ class TestPackaging:
         result = runner.invoke(app, [command, str(script)], input="n\n")
         assert result.exit_code == 0
         assert len(commands) == 1
-        assert "PyInstaller" in commands[0]
+        assert "PyInstaller" in " ".join(commands[0])
 
     def test_missing_script(self, commands, command):
         assert runner.invoke(app, [command, "nope.py"]).exit_code == 1
         assert commands == []
 
 
-@pytest.mark.skipif(sys.version_info < (3, 11), reason="needs Python's -P option")
 def test_project_files_cannot_replace_build_tools(script):
     (script.parent / "PyInstaller.py").write_text("open('hijacked', 'w')\n")
     script.write_text("def (\n")  # fails quickly, whichever module runs

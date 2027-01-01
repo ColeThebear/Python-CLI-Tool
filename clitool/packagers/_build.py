@@ -7,9 +7,20 @@ import typer
 
 from ..utils.logger import log
 
-# `python -m` searches the working directory first, so a project file named like one of
-# our tools would run in its place. -P prevents that, but only exists from Python 3.11.
-PYTHON = [sys.executable, "-P"] if sys.version_info >= (3, 11) else [sys.executable]
+
+def _module_command(module):
+    """Command that runs a module with the current Python.
+
+    `python -m` searches the working directory first, so a project file named like the
+    module would run in its place. -P prevents that, but only exists from Python 3.11.
+    """
+    if sys.version_info >= (3, 11):
+        return [sys.executable, "-P", "-m", module]
+    launcher = (
+        "import sys; sys.path[:] = [p for p in sys.path if p]; "
+        f"import runpy; runpy.run_module({module!r}, run_name='__main__', alter_sys=True)"
+    )
+    return [sys.executable, "-c", launcher]
 
 
 def _run(cmd, cwd, failure):
@@ -35,7 +46,7 @@ def _install_requirements(script_dir, install_deps):
 
     log("Installing dependencies...")
     _run(
-        [*PYTHON, "-m", "pip", "install", "-r", str(requirements)],
+        [*_module_command("pip"), "install", "-r", str(requirements)],
         script_dir,
         "Installing dependencies failed",
     )
@@ -57,7 +68,7 @@ def build(script_path, options, install_deps=None):
 
     log(f"Packaging {script.name} with PyInstaller")
     _run(
-        [*PYTHON, "-m", "PyInstaller", *options, script.name],
+        [*_module_command("PyInstaller"), *options, script.name],
         script.parent,
         "PyInstaller build failed",
     )

@@ -61,12 +61,13 @@ pip install -r requirements.txt
 python app.py
 ```
 
-The Flask dashboard includes registration and login, with hashed passwords stored in SQLite. It is a starting point: before putting it online, add rate limiting and run it over HTTPS on a production server.
+The Flask dashboard includes registration and login, with hashed passwords stored in SQLite. Login attempts are rate limited, and logging out cancels the session on the server. It is a starting point: before putting it online, use HTTPS and a production server, set `SECRET_KEY` and `SESSION_COOKIE_SECURE=1`, and give the rate limiter shared storage if you run several workers.
 
 | Variable | Used by | Effect |
 | --- | --- | --- |
 | `SECRET_KEY` | Flask | Signs login sessions. If unset, a temporary key is used and logins are lost on restart |
 | `DATABASE_PATH` | Flask | User database file. Defaults to `users.db` in the current directory |
+| `SESSION_COOKIE_SECURE=1` | Flask | Sends the login cookie over HTTPS only. Set it in production |
 | `FLASK_DEBUG=1` | Flask | Turns on debug mode. Never use it on a public server |
 | `DASH_DEBUG=1` | Dash | Same, for the Dash dashboard |
 

@@ -3,6 +3,7 @@
 import os
 
 import dash
+
 from components.layout import layout
 
 app = dash.Dash(__name__)
